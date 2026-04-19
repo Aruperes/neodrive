@@ -63,6 +63,46 @@
         background: var(--neon-blue);
         border-radius: 10px;
       }
+
+      .search-popup {
+        position: absolute;
+        top: calc(100% + 0.5rem);
+        left: 0;
+        right: 0;
+        background: rgba(10, 10, 10, 0.98);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 1rem;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        max-height: 18rem;
+        overflow-y: auto;
+        z-index: 60;
+      }
+      .search-popup.hidden {
+        display: none;
+      }
+      .search-popup button {
+        width: 100%;
+        background: transparent;
+        border: none;
+        color: #e5e7eb;
+        padding: 0.85rem 1rem;
+        text-align: left;
+        font-size: 0.78rem;
+        cursor: pointer;
+      }
+      .search-popup button:hover {
+        background: rgba(0, 243, 255, 0.1);
+        color: white;
+      }
+      .search-popup button span {
+        color: #9ca3af;
+        font-size: 0.72rem;
+      }
+      .search-popup .empty-state {
+        padding: 1rem;
+        color: #9ca3af;
+        font-size: 0.75rem;
+      }
     </style>
   </head>
   <body>
@@ -100,12 +140,19 @@
       </div>
 
       <div class="flex items-center gap-4">
-        <input
-          type="text"
-          id="searchInput"
-          placeholder="Search vehicle..."
-          class="hidden md:block bg-white/5 border border-white/10 rounded-full py-1.5 px-5 focus:border-cyan-400 outline-none text-xs w-48 transition-all"
-        />
+        <div class="relative block w-full max-w-xs">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search vehicle..."
+            class="bg-white/5 border border-white/10 rounded-full py-1.5 px-4 focus:border-cyan-400 outline-none text-xs w-full transition-all"
+          />
+          <div id="searchPopup" class="search-popup hidden">
+            <div class="empty-state">
+              Ketik nama kendaraan untuk melihat saran hasil pencarian.
+            </div>
+          </div>
+        </div>
 
         <a
           href="#team"
@@ -704,10 +751,10 @@
 
     <div
       id="modal"
-      class="fixed inset-0 z-[60] bg-black/95 hidden items-center justify-center p-4 backdrop-blur-md"
+      class="fixed inset-0 z-[60] bg-black/95 hidden items-center justify-center p-4 backdrop-blur-md overflow-auto"
     >
       <div
-        class="glass max-w-5xl w-full rounded-[2rem] overflow-hidden flex flex-col md:flex-row shadow-2xl border-cyan-500/20 relative"
+        class="glass max-w-5xl w-full max-h-[95vh] min-h-0 rounded-[2rem] overflow-hidden flex flex-col md:flex-row shadow-2xl border-cyan-500/20 relative"
       >
         <button
           onclick="closeModal()"
@@ -716,11 +763,13 @@
           <i data-lucide="x" class="w-6 h-6"></i>
         </button>
 
-        <div class="md:w-3/5 h-72 md:h-auto overflow-hidden">
+        <div class="md:w-3/5 h-64 md:h-auto overflow-hidden min-h-0">
           <img id="modalImg" src="" class="w-full h-full object-cover" />
         </div>
 
-        <div class="md:w-2/5 p-10 flex flex-col">
+        <div
+          class="md:w-2/5 p-6 md:p-10 flex flex-col overflow-y-auto min-h-0 max-h-[60vh] md:max-h-none"
+        >
           <span
             id="modalCat"
             class="text-cyan-400 font-orbitron text-[10px] tracking-widest mb-2 border-b border-cyan-400/30 pb-2 inline-block"
@@ -728,18 +777,18 @@
           >
           <h2
             id="modalTitle"
-            class="text-4xl font-orbitron font-bold my-4 leading-tight italic uppercase"
+            class="text-3xl md:text-4xl font-orbitron font-bold my-4 leading-tight italic uppercase"
           >
             Vehicle Name
           </h2>
           <p
             id="modalDesc"
-            class="text-gray-400 text-sm mb-8 leading-relaxed font-light italic"
+            class="text-gray-400 text-sm mb-6 md:mb-8 leading-relaxed font-light italic"
           >
             Deskripsi lengkap kendaraan.
           </p>
 
-          <div class="grid grid-cols-2 gap-4 mb-8">
+          <div class="grid grid-cols-2 gap-4 mb-6 md:mb-8">
             <div class="glass p-3 rounded-xl text-center">
               <p class="text-[10px] text-gray-500 font-orbitron">CAPACITY</p>
               <p id="modalCap" class="font-bold text-sm text-cyan-400">
@@ -752,7 +801,7 @@
             </div>
           </div>
 
-          <div class="my-6 border-t border-white/10 pt-6">
+          <div class="my-4 md:my-6 border-t border-white/10 pt-4 md:pt-6">
             <p
               class="text-[10px] font-orbitron text-gray-500 mb-4 tracking-widest"
             >
@@ -856,18 +905,18 @@
             </div>
           </div>
 
-          <div class="mt-auto">
-            <div class="flex items-center justify-between mb-6">
+          <div class="mt-auto pt-4">
+            <div class="flex items-center justify-between mb-4 md:mb-6">
               <p class="text-xs text-gray-500">RENTAL / DAY:</p>
               <span
                 id="modalPrice"
-                class="text-2xl font-orbitron font-bold text-white"
+                class="text-xl md:text-2xl font-orbitron font-bold text-white"
                 >Rp 0</span
               >
             </div>
             <button
               id="buyBtn"
-              class="w-full bg-gradient-neon py-5 rounded-2xl font-orbitron text-xs font-bold tracking-[0.2em] shadow-lg shadow-purple-500/20 hover:scale-[1.02] transition-transform uppercase"
+              class="w-full bg-gradient-neon py-4 md:py-5 rounded-2xl font-orbitron text-xs font-bold tracking-[0.2em] shadow-lg shadow-purple-500/20 hover:scale-[1.02] transition-transform uppercase"
             >
               RESERVE VIA WHATSAPP
             </button>
@@ -1092,9 +1141,68 @@
         renderFleet(cat === "all" ? fleet : fleet.filter((f) => f.cat === cat));
       }
 
-      document.getElementById("searchInput").addEventListener("input", (e) => {
-        const val = e.target.value.toLowerCase();
-        renderFleet(fleet.filter((f) => f.name.toLowerCase().includes(val)));
+      const searchInput = document.getElementById("searchInput");
+      const searchPopup = document.getElementById("searchPopup");
+
+      function renderSearchPopup(query, alwaysShow = false) {
+        const searchText = query.trim().toLowerCase();
+        if (!searchText) {
+          searchPopup.innerHTML =
+            '<div class="empty-state">Ketuk atau ketik nama kendaraan untuk melihat hasil.</div>';
+          if (!alwaysShow) {
+            searchPopup.classList.add("hidden");
+            return;
+          }
+          searchPopup.classList.remove("hidden");
+          return;
+        }
+
+        const matched = fleet.filter((f) =>
+          f.name.toLowerCase().includes(searchText),
+        );
+        if (matched.length === 0) {
+          searchPopup.innerHTML = `<div class="empty-state">Tidak ada kendaraan ditemukan untuk "${query}".</div>`;
+        } else {
+          searchPopup.innerHTML = matched
+            .slice(0, 6)
+            .map(
+              (v) =>
+                `<button type="button" onclick="selectSearchItem(${v.id})">${v.name} <span>(${v.cat})</span></button>`,
+            )
+            .join("");
+        }
+
+        searchPopup.classList.remove("hidden");
+      }
+
+      function selectSearchItem(id) {
+        const selected = fleet.find((v) => v.id === id);
+        if (!selected) return;
+        searchInput.value = selected.name;
+        renderFleet([selected]);
+        openModal(id);
+        searchPopup.classList.add("hidden");
+      }
+
+      searchInput.addEventListener("input", (e) => {
+        const val = e.target.value;
+        renderFleet(
+          fleet.filter((f) => f.name.toLowerCase().includes(val.toLowerCase())),
+        );
+        renderSearchPopup(val);
+      });
+
+      searchInput.addEventListener("focus", () => {
+        renderSearchPopup(searchInput.value, true);
+      });
+
+      document.addEventListener("click", (event) => {
+        if (
+          !searchPopup.contains(event.target) &&
+          event.target !== searchInput
+        ) {
+          searchPopup.classList.add("hidden");
+        }
       });
 
       window.addEventListener("load", () => {
